@@ -1,0 +1,130 @@
+<!-- ARMAR ANTES DE PINTAR: pegar justo antes de </body> -->
+<style>
+#armar{display:none;width:100%;padding:0 8px 8px;text-align:center;color:#555}
+#armar img{width:100px;height:100px;border:3px solid #FF6B9D;border-radius:10px;background:white}
+#armar p{font-weight:700;margin:4px 0 6px}
+#armar button,#btn-rearmar{border:0;border-radius:14px;padding:10px 14px;margin:2px;font-weight:700;font-size:1rem;background:#FFE0B2;color:#8a3b00}
+#armar button.sel{background:#FF6B9D;color:white}
+#armar #btn-pintar{display:none;background:#2E7D32;color:white;font-size:1.3rem}
+#btn-rearmar{margin-bottom:12px}
+.armando #palette-wrap,.armando #actions,.armando #btn-rearmar{display:none}
+.armando #armar{display:block}
+</style>
+<script>
+let armando=false,niveles=6,orden=[],piezas=[],elegida=-1,arrastre=null;
+const armados=new Set(),full=document.createElement('canvas');
+const panel=document.createElement('div');panel.id='armar';
+panel.innerHTML='<img id="modelo" alt="Modelo"><p id="estado"></p><div id="niveles"><button data-n="4">4 piezas</button><button data-n="6" class="sel">6 piezas</button><button data-n="9">9 piezas</button></div><button id="btn-pintar">🎨 Pintar</button>';
+document.getElementById('canvas-wrap').before(panel);
+const otra=document.createElement('button');otra.id='btn-rearmar';otra.textContent='🧩 Armar de nuevo';
+document.getElementById('actions').after(otra);
+document.querySelector('header p').textContent='¡Primero arma el dibujo y después píntalo!';
+const $=id=>document.getElementById(id);
+const grid=()=>niveles===4?[2,2]:niveles===6?[3,2]:[3,3];
+const bien=i=>piezas[orden[i]]===piezas[i];
+const resuelto=()=>orden.every((_,i)=>bien(i));
+
+/* mientras se arma, no se pinta */
+const zonaOriginal=hitZone;
+hitZone=(x,y)=>armando?-1:zonaOriginal(x,y);
+const dibujar=redraw;
+redraw=()=>{dibujar();if(armando)dibujarPiezas()};
+
+/* toque exacto en curvas (arcoíris y luna) */
+const dentroOriginal=isInZone;
+isInZone=(el,x,y)=>{
+ if(el.t!=='path')return dentroOriginal(el,x,y);
+ const sc=scale();ctx.save();ctx.beginPath();drawSVGPath(el.a.d,sc);
+ const r=ctx.isPointInPath(x*sc,y*sc);ctx.restore();return r;
+};
+
+function copiar(){
+ full.width=canvas.width;full.height=canvas.height;
+ full.getContext('2d').drawImage(canvas,0,0);
+}
+function iniciarArmado(){
+ armando=true;elegida=-1;arrastre=null;
+ document.body.classList.add('armando');
+ $('btn-pintar').style.display='none';$('niveles').style.display='block';
+ dibujar();copiar();
+ $('modelo').src=full.toDataURL();
+ const [c,f]=grid(),w=full.width/c,h=full.height/f;
+ piezas=[...Array(niveles)].map((_,i)=>{
+  const t=document.createElement('canvas');t.width=Math.round(w);t.height=Math.round(h);
+  t.getContext('2d').drawImage(full,(i%c)*w,Math.floor(i/c)*h,w,h,0,0,t.width,t.height);
+  return t.toDataURL();
+ });
+ orden=[...Array(niveles).keys()];
+ do{
+  for(let i=niveles-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[orden[i],orden[j]]=[orden[j],orden[i]]}
+ }while(orden.filter((_,i)=>bien(i)).length>1);
+ $('estado').textContent='Arrastra las piezas hasta que se vea como el modelo';
+ redraw();
+}
+function pieza(id,x,y){
+ const [c,f]=grid(),w=full.width/c,h=full.height/f;
+ ctx.drawImage(full,(id%c)*w,Math.floor(id/c)*h,w,h,x,y,w,h);
+}
+function dibujarPiezas(){
+ copiar();
+ const [c,f]=grid(),w=canvas.width/c,h=canvas.height/f,completo=resuelto();
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ orden.forEach((id,i)=>{
+  const x=(i%c)*w,y=Math.floor(i/c)*h;
+  pieza(id,x,y);
+  if(completo)return;
+  ctx.lineWidth=i===elegida?7:3;
+  ctx.strokeStyle=i===elegida?'#FF6B9D':bien(i)?'#34C759':'#bbb';
+  ctx.strokeRect(x+3,y+3,w-6,h-6);
+ });
+ if(arrastre&&arrastre.movio){
+  ctx.globalAlpha=.85;pieza(orden[arrastre.i],arrastre.x-w/2,arrastre.y-h/2);ctx.globalAlpha=1;
+ }
+}
+function casilla(p){
+ const [c,f]=grid(),lim=(v,n)=>Math.min(n-1,Math.max(0,Math.floor(v)));
+ return lim(p.y/canvas.height*f,f)*c+lim(p.x/canvas.width*c,c);
+}
+function cambiar(a,b){
+ [orden[a],orden[b]]=[orden[b],orden[a]];elegida=-1;
+ if(navigator.vibrate&&(bien(a)||bien(b)))navigator.vibrate(40);
+ if(resuelto()){
+  armados.add(currentIdx);
+  $('estado').textContent='🎉 ¡Bien armado!';
+  $('niveles').style.display='none';
+  $('btn-pintar').style.display='inline-block';
+ }
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(!armando||resuelto())return;
+ const p=getPos(e),i=casilla(p);
+ if(bien(i))return;
+ canvas.setPointerCapture(e.pointerId);
+ arrastre={i,x:p.x,y:p.y,x0:p.x,y0:p.y,movio:false};
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!arrastre)return;
+ const p=getPos(e);arrastre.x=p.x;arrastre.y=p.y;
+ if(Math.hypot(p.x-arrastre.x0,p.y-arrastre.y0)>10)arrastre.movio=true;
+ redraw();
+});
+canvas.addEventListener('pointerup',e=>{
+ if(!arrastre)return;
+ const {i,movio}=arrastre,j=casilla(getPos(e));arrastre=null;
+ if(movio){if(j!==i&&!bien(j))cambiar(i,j)}
+ else if(elegida>=0&&elegida!==i)cambiar(elegida,i);
+ else elegida=elegida===i?-1:i;
+ redraw();
+});
+canvas.addEventListener('pointercancel',()=>{arrastre=null;redraw()});
+
+function pintar(){armando=false;document.body.classList.remove('armando');redraw()}
+$('btn-pintar').addEventListener('click',pintar);
+otra.addEventListener('click',iniciarArmado);
+document.querySelectorAll('#niveles button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('#niveles button').forEach(x=>x.classList.remove('sel'));
+ b.classList.add('sel');niveles=+b.dataset.n;iniciarArmado();
+}));
+document.querySelectorAll('.thumb').forEach((t,i)=>t.addEventListener('click',()=>armados.has(i)?pintar():iniciarArmado()));
+window.addEventListener('DOMContentLoaded',iniciarArmado);
+</script>
