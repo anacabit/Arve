@@ -1,4 +1,4 @@
-/* ===== PALETA PASTEL ===== */
+/* ===== PALETA PASTEL ===== */7
 ['#FFB3BA','#FFDFBA','#FFFFBA','#BAFFC9','#BAE1FF','#D5BAFF','#FFC8DD','#D7B899','#8D5524','#006D5B','#1E3A8A','#9E9E9E'].forEach(c=>{
  COLORS.push(c);
  const b=document.createElement('button');b.className='cbtn';b.style.background=c;
