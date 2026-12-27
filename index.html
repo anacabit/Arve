@@ -321,7 +321,7 @@ decos:[
 
 let currentColor=COLORS[0],isEraser=false,currentIdx=0;
 const colors=DRAWINGS.map(d=>d.zones.map(()=>'white'));
-
+const fondos=DRAWINGS.map(()=>'white');
 const canvas=document.getElementById('paint-canvas');
 const ctx=canvas.getContext('2d');
 const STROKE='#222',STROKE_W=2.5,DECO_STROKE='#555',DECO_W=1.5,LOGIC=300;
@@ -401,7 +401,7 @@ function drawEl(el,fillColor,isDeco){
 function redraw(){
  const d=DRAWINGS[currentIdx];
  ctx.clearRect(0,0,canvas.width,canvas.height);
- ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle=fondos[currentIdx];ctx.fillRect(0,0,canvas.width,canvas.height);
  d.zones.forEach((el,i)=>drawEl(el,colors[currentIdx][i],false));
  (d.decos||[]).forEach(el=>drawEl(el,'none',true));
 }
@@ -446,13 +446,14 @@ function getPos(e){
  const r=canvas.getBoundingClientRect(),src=e.touches?e.touches[0]:e;
  return{x:src.clientX-r.left,y:src.clientY-r.top};
 }
-function handlePaint(e){
+  function handlePaint(e){
  e.preventDefault();
- const p=getPos(e),zi=hitZone(p.x,p.y);
- if(zi<0)return;
- colors[currentIdx][zi]=isEraser?'white':currentColor;
+ if(armando)return;
+ const p=getPos(e),zi=hitZone(p.x,p.y),color=isEraser?'white':currentColor;
+ if(zi<0)fondos[currentIdx]=color;
+ else colors[currentIdx][zi]=color;
  redraw();
-}
+  }
 canvas.addEventListener('click',handlePaint);
 canvas.addEventListener('touchstart',handlePaint,{passive:false});
 
@@ -505,7 +506,7 @@ document.getElementById('btn-borra').addEventListener('click',()=>{
 
 document.getElementById('btn-limpia').addEventListener('click',()=>{
  if(!confirm('¿Borrar todos los colores?'))return;
- colors[currentIdx]=DRAWINGS[currentIdx].zones.map(()=>'white');redraw();
+ fondos[currentIdx]='white';[currentIdx].zones.map(()=>'white');redraw();
 });
 
 document.getElementById('btn-guarda').addEventListener('click',()=>{
