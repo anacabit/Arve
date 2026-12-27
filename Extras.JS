@@ -24,6 +24,7 @@ v.innerHTML=`<h2>🎨 Cómo usar</h2><ol style="padding-left:22px">
 <li>Toca <b>Pintar</b>, elige un color y toca una zona.</li>
 <li>Toca fuera del dibujo para pintar el fondo.</li>
 <li>Toca <b>📐</b> para crear con figuras y lápiz.</li>
+<li>En 📐, toca <b>Fondo</b> para pintar la hoja y <b>Al libro</b> para colorear tu creación.</li>
 <li>Toca <b>Guardar</b> para tener tu obra en el teléfono.</li></ol>
 <h2>📱 Cómo instalar</h2><ol style="padding-left:22px">
 <li>Abre el enlace en <b>Chrome</b>.</li>
@@ -52,14 +53,14 @@ const nuevos=[
  [E(225,235,45,16),E(150,225,65,60),P('85,95 80,30 140,65'),P('215,95 220,30 160,65'),C(150,115,70),C(125,105,13),C(175,105,13),P('140,132 160,132 150,145')],
  [C(125,105,5),C(175,105,5),Q('M135,155 Q150,168 150,145 Q150,168 165,155'),L(110,140,55,130),L(110,150,55,160),L(190,140,245,130),L(190,150,245,160)]],
 ['🐶 Perro',
- [E(150,230,70,55),C(150,120,75),E(75,115,28,62),E(225,115,28,62),E(150,155,45,32),C(120,100,12),C(180,100,12),E(150,140,17,12)],
+ [E(150,230,70,55),C(150,120,75),Q('M100,58 C55,45 30,95 38,160 C42,190 75,192 85,165 C92,135 88,90 100,58 Z'),Q('M200,58 C245,45 270,95 262,160 C258,190 225,192 215,165 C208,135 212,90 200,58 Z'),E(150,155,45,32),C(120,100,12),C(180,100,12),E(150,140,17,12)],
  [C(120,100,5),C(180,100,5),L(150,152,150,168),Q('M130,165 Q150,185 170,165')]],
 ['🐰 Conejo',
  [E(150,235,60,52),E(115,70,24,65),E(185,70,24,65),E(115,75,11,45),E(185,75,11,45),C(150,155,65),C(125,143,10),C(175,143,10),P('140,165 160,165 150,177')],
  [C(125,143,4),C(175,143,4),Q('M135,190 Q150,200 150,177 Q150,200 165,190'),L(115,175,60,170),L(185,175,240,170)]],
-['☄️ Cometa',
- [R(0,0,300,300,14),P('20,40 190,160 165,195'),P('45,15 205,150 180,165'),P('15,100 170,185 160,215'),C(200,200,50),C(200,200,25)],
- [C(250,60,5),C(270,120,4),C(80,240,5),C(140,270,4),C(130,40,4)]],
+['🪁 Papagayo',
+ [P('150,15 150,105 70,105'),P('150,15 230,105 150,105'),P('70,105 150,105 150,200'),P('150,105 230,105 150,200'),P('135,218 155,228 135,238'),P('175,218 155,228 175,238'),P('125,258 145,268 125,278'),P('165,258 145,268 165,278')],
+ [Q('M150,200 Q165,215 155,228 Q130,248 145,268 Q160,285 150,298')]],
 ['🌳 Árbol',
  [R(128,170,44,110,8),C(90,135,60),C(210,135,60),C(150,90,70),C(150,150,60),C(100,110,15),C(190,85,15),C(150,145,15),C(215,150,15),C(85,165,15),R(30,272,240,20,8)],
  [L(100,95,104,85),L(190,70,194,60),L(150,130,154,120),L(215,135,219,125),L(85,150,89,140)]]
@@ -89,15 +90,15 @@ v.innerHTML=`<style>
 #crear button.on{background:#FF6B9D;color:white}
 #crear .col button{width:34px;height:34px;border:2px solid #999;border-radius:50%}
 </style><div id="crear">
-<div><button data-a="salir">⬅️ Volver</button><button data-a="nueva">➕ Nueva</button><button data-a="guardar">💾 Guardar</button></div>
+<div><button data-a="salir">⬅️ Volver</button><button data-a="nueva">➕ Nueva</button><button data-a="guardar">💾 Guardar</button><button data-a="libro">📚 Al libro</button></div>
 <div>Ideas: <button data-i="casa">🏠 Casa</button><button data-i="robot">🤖 Robot</button><button data-i="helado">🍦 Helado</button></div>
 <canvas width="600" height="600"></canvas>
 <div><button data-f="circulo">⚪ Círculo</button><button data-f="cuadro">⬜ Cuadrado</button><button data-f="tri">🔺 Triángulo</button><button data-f="rect">▬ Rectángulo</button><button data-f="medio">◗ Medio círculo</button></div>
-<div><button data-a="lapiz">✏️ Lápiz</button><button data-a="mas">➕ Grande</button><button data-a="menos">➖ Chico</button><button data-a="girar">🔄 Girar</button><button data-a="borrar">🩹 Borrar</button></div>
+<div><button data-a="fondo">🖼️ Fondo</button><button data-a="lapiz">✏️ Lápiz</button><button data-a="mas">➕ Grande</button><button data-a="menos">➖ Chico</button><button data-a="girar">🔄 Girar</button><button data-a="borrar">🩹 Borrar</button></div>
 <div class="col"></div></div>`;
 document.body.appendChild(v);
 const caja=v.querySelector('#crear'),cv=caja.querySelector('canvas'),g=cv.getContext('2d');
-let items=[],sel=null,lapiz=false,color=COLORS[4],guia=[],toque=null;
+let items=[],sel=null,lapiz=false,color=COLORS[4],guia=[],toque=null,bg='white',mios=[];
 const IDEAS={
  casa:[['cuadro',150,190,2.2],['tri',150,85,2.6],['rect',150,220,.8,90],['cuadro',110,170,.6],['cuadro',190,170,.6]],
  robot:[['cuadro',150,80,1.3],['cuadro',150,175,1.8],['circulo',130,75,.4],['circulo',170,75,.4],['rect',75,170,1,90],['rect',225,170,1,90],['rect',125,255,1,90],['rect',175,255,1,90]],
@@ -113,7 +114,7 @@ function forma(f){
  g.setTransform(2,0,0,2,0,0);
 }
 function pintarTodo(limpio){
- g.setTransform(2,0,0,2,0,0);g.fillStyle='white';g.fillRect(0,0,300,300);
+ g.setTransform(2,0,0,2,0,0);g.fillStyle=bg;g.fillRect(0,0,300,300);
  g.lineCap=g.lineJoin='round';
  items.forEach(f=>{
   if(f.pts){g.beginPath();f.pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.strokeStyle=f.c;g.lineWidth=5;g.stroke();return}
@@ -152,17 +153,56 @@ caja.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{guia=IDEAS[b.dataset
 caja.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
  const a=b.dataset.a;
  if(a==='salir')caja.style.display='none';
- if(a==='nueva'&&confirm('¿Empezar una página nueva?')){items=[];guia=[];sel=null}
+ if(a==='nueva'&&confirm('¿Empezar una página nueva?')){items=[];guia=[];sel=null;bg='white'}
  if(a==='lapiz'){lapiz=!lapiz;sel=null;b.classList.toggle('on',lapiz)}
  if(a==='mas'&&sel)sel.s*=1.15;
  if(a==='menos'&&sel)sel.s/=1.15;
  if(a==='girar'&&sel)sel.r+=45;
  if(a==='borrar'){if(sel)items.splice(items.indexOf(sel),1);else items.pop();sel=null}
+ if(a==='fondo')bg=color;
+ if(a==='libro')alLibro();
  if(a==='guardar'){
   pintarTodo(true);const l=document.createElement('a');l.download='figuras-'+Date.now()+'.png';l.href=cv.toDataURL();l.click();toast('¡Guardado! 🎉');
  }
  pintarTodo();
 });
+function puntos(f){
+ const n=(r,desde,hasta,dy)=>[...Array(33)].map((_,i)=>{const t=desde+(hasta-desde)*i/32;return[r*Math.cos(t),dy+r*Math.sin(t)]});
+ const p={circulo:()=>n(30,0,6.283,0),medio:()=>n(34,3.1416,6.2832,15),cuadro:()=>[[-30,-30],[30,-30],[30,30],[-30,30]],rect:()=>[[-40,-18],[40,-18],[40,18],[-40,18]],tri:()=>[[0,-32],[34,28],[-34,28]]}[f.k]();
+ const a=f.r*Math.PI/180;
+ return p.map(([x,y])=>[f.x+f.s*(x*Math.cos(a)-y*Math.sin(a)),f.y+f.s*(x*Math.sin(a)+y*Math.cos(a))]);
+}
+const texto=p=>p.map(q=>q.map(n=>n.toFixed(1)).join(',')).join(' ');
+function poner(d){
+ const i=DRAWINGS.push(d)-1;
+ colors.push(d.zones.map(()=>'white'));
+ if(typeof fondos!=='undefined')fondos.push('white');
+ const t=document.createElement('div');t.className='thumb';t.innerHTML=buildMiniSVG(d);
+ t.onclick=()=>{
+  document.querySelectorAll('.thumb').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');currentIdx=i;
+  document.getElementById('drawing-label').textContent=d.name;
+  pintar();
+ };
+ gallery.appendChild(t);return t;
+}
+function alLibro(){
+ if(!items.length){toast('Primero dibuja algo');return}
+ const zones=[],decos=[];
+ items.forEach(f=>{
+  if(!f.pts)return zones.push({t:'polygon',a:{points:texto(puntos(f))}});
+  const [a,b]=[f.pts[0],f.pts[f.pts.length-1]];
+  if(f.pts.length>8&&Math.hypot(a[0]-b[0],a[1]-b[1])<20)zones.push({t:'polygon',a:{points:texto(f.pts)}});
+  else decos.push({t:'path',a:{d:f.pts.map((q,i)=>(i?'L':'M')+texto([q])).join(' ')}});
+ });
+ const d={name:'✨ Mi dibujo '+(mios.length+1),vb:'0 0 300 300',zones,decos};
+ mios.push(d);
+ let aviso='¡Agregado al libro! 🎉';
+ try{localStorage.setItem('libro-mios',JSON.stringify(mios))}catch(e){aviso='Agregado, pero no se pudo guardar'}
+ caja.style.display='none';poner(d).click();toast(aviso);
+}
+try{mios=JSON.parse(localStorage.getItem('libro-mios'))||[]}catch(e){}
+mios.forEach(poner);
 const abrir=document.createElement('div');abrir.className='thumb';abrir.textContent='📐';abrir.style.fontSize='1.8rem';
 abrir.onclick=()=>{caja.style.display='block';pintarTodo()};
 gallery.prepend(abrir);
