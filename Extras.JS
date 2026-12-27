@@ -195,7 +195,7 @@ function alLibro(){
   if(f.pts.length>8&&Math.hypot(a[0]-b[0],a[1]-b[1])<20)zones.push({t:'polygon',a:{points:texto(f.pts)}});
   else decos.push({t:'path',a:{d:f.pts.map((q,i)=>(i?'L':'M')+texto([q])).join(' ')}});
  });
- const d={name:'✨ Mi dibujo '+(mios.length+1),vb:'0 0 300 300',zones,decos};
+ const d={name:'✨ Mi dibujo '+(1+Math.max(0,...mios.map(m=>+m.name.split(' ').pop()||0))),vb:'0 0 300 300',zones,decos};
  mios.push(d);
  let aviso='¡Agregado al libro! 🎉';
  try{localStorage.setItem('libro-mios',JSON.stringify(mios))}catch(e){aviso='Agregado, pero no se pudo guardar'}
@@ -203,7 +203,23 @@ function alLibro(){
 }
 try{mios=JSON.parse(localStorage.getItem('libro-mios'))||[]}catch(e){}
 mios.forEach(poner);
+const quitar=document.createElement('button');
+quitar.textContent='🗑️ Borrar del libro';
+quitar.style.cssText='display:none;border:0;border-radius:14px;padding:11px 18px;margin:4px;font-weight:700;background:#FFCDD2;color:#C62828';
+document.getElementById('canvas-wrap').after(quitar);
+gallery.addEventListener('click',()=>quitar.style.display=mios.includes(DRAWINGS[currentIdx])?'block':'none');
+quitar.onclick=()=>{
+ const d=DRAWINGS[currentIdx];
+ if(!confirm('¿Borrar "'+d.name+'" del libro?'))return;
+ mios=mios.filter(m=>m!==d);
+ try{localStorage.setItem('libro-mios',JSON.stringify(mios))}catch(e){}
+ document.querySelector('.thumb.active').remove();
+ gallery.querySelectorAll('.thumb')[1].click();
+ toast('Dibujo borrado');
+};
 const abrir=document.createElement('div');abrir.className='thumb';abrir.textContent='📐';abrir.style.fontSize='1.8rem';
 abrir.onclick=()=>{caja.style.display='block';pintarTodo()};
 gallery.prepend(abrir);
 })();
+
+ 
